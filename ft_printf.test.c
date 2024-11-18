@@ -16,7 +16,7 @@ void	reset(void)
 
 void	test(void)
 {
-	ft_printf("hello world\n");
+	ft_printf("hello %c %s world\n", 'a', "big");
 }
 
 int	main(void)

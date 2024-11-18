@@ -14,34 +14,31 @@ mallocfail: mallocfail.c mallocfail.h
 	@cc -Wall -Wextra -Werror -fPIC -c -o mallocfail.o mallocfail.c
 
 %.test.c: mallocfail unity
-	@cc -Wall -Wextra -Werror $@ mallocfail.o unity.o -g3 -L. -lftprintf -o $(@:.test.c=).out
+	@cc -Wall -Wextra -Werror $@ mallocfail.o unity.o -g3 -L.. -lftprintf -o $(@:.test.c=).out
 	@#valgrind -q --leak-check=full --exit-on-first-error=yes --error-exitcode=1 ./$(@:.test.c=.out)
 	@./$(@:.test.c=.out)
 	@rm -f $(@:.test.c=.out)
 	@rm -f testing
 
 %_bonus.test.c: mallocfail unity
-	@cc -Wall -Wextra -Werror $@ mallocfail.o unity.o -g3 -L. -lftprintnf -o $(@:.test.c=).out
+	@cc -Wall -Wextra -Werror $@ mallocfail.o unity.o -g3 -L.. -lftprintf -o $(@:.test.c=).out
 	@#valgrind -q --leak-check=full --exit-on-first-error=yes --error-exitcode=1 ./$(@:.test.c=.out)
 	@./$(@:.test.c=.out)
 	@rm -f $(@:.test.c=.out)
 
 libftprintf_make:
 	@make -C ../
-	@make -C ../ clean
-	@cp ../libftprintf.a .
 
 libftprintf_make_bonus:
 	@make -C ../ bonus
-	@make -C ../ clean
-	@cp ../libftprintf.a .
 
 clean:
 	@rm -f unity.o
 	@rm -f mallocfail.o
+	@make -C ../ clean
 
 fclean: clean
-	@rm -f libftprintf.a
+	@make -C ../ fclean
 
 re: fclean all
 
