@@ -36,18 +36,18 @@ int	stdout_redirect_start(int *pipe_fds)
 
 	if (pipe(pipe_fds) == -1)
 	{
-		printf("Something whent terribly wrong, pipe creation failed");
+		printf("Something went terribly wrong, pipe creation failed");
 		exit(EXIT_FAILURE);
 	}
 	original = dup(STDOUT_FILENO);
 	if (original == -1)
 	{
-		printf("Something whent terribly wrong, duping stdout failed");
+		printf("Something went terribly wrong, duping stdout failed");
 		exit(EXIT_FAILURE);
 	}
 	if (dup2(pipe_fds[1], STDOUT_FILENO) == -1)
 	{
-		printf("Something whent terribly wrong, dup2ing redirect failed");
+		printf("Something went terribly wrong, dup2ing redirect failed");
 		exit(EXIT_FAILURE);
 	}
 	close(pipe_fds[1]);
@@ -61,14 +61,14 @@ void	stdout_redirect_end(int original, int *pipe_fds, char *buf)
 	bytes_read = read(pipe_fds[0], buf, SIZE - 1);
 	if (bytes_read == -1)
 	{
-		printf("Something whent terribly wrong, reading failed");
+		printf("Something went terribly wrong, reading failed");
 		exit(EXIT_FAILURE);
 	}
 	buf[bytes_read] = 0;
 	close(pipe_fds[0]);
 	if (dup2(original, STDOUT_FILENO) == -1)
 	{
-		printf("Something whent terribly wrong, dup2ing restore failed");
+		printf("Something went terribly wrong, dup2ing restore failed");
 		exit(EXIT_FAILURE);
 	}
 	close(original);
@@ -83,12 +83,14 @@ void	test_with_character(void)
 	int		original;
 	int		pipe_fds[2];
 	char	*testing_string;
+	char	testing_value;
 
 	testing_string = "character: '%c'\n";
+	testing_value = 'a';
 	original = stdout_redirect_start(pipe_fds);
-	actual = ft_printf(testing_string, 'a');
+	actual = ft_printf(testing_string, testing_value);
 	stdout_redirect_end(original, pipe_fds, actual_output);
-	expected = sprintf(expected_output, testing_string, 'a');
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
 	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
@@ -102,141 +104,298 @@ void	test_with_character_zero(void)
 	int		original;
 	int		pipe_fds[2];
 	char	*testing_string;
+	char	testing_value;
 
-	actual = ft_printf("character: '%c'\n", 0);
-	expected = printf("character: '%c'\n", 0);
+	testing_string = "character: '%c'\n";
+	testing_value = 0;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_string(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	char	*testing_value;
 
-	actual = ft_printf("string: '%s'\n", "hello world");
-	expected = printf("string: '%s'\n", "hello world");
+	testing_string = "string: '%s'\n";
+	testing_value = "hello world";
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_string_null(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	char	*testing_value;
 
-	actual = ft_printf("string: '%s'\n", (char *)0);
-	expected = printf("string: '%s'\n", (char *)0);
+	testing_string = "string: '%s'\n";
+	testing_value = (char *)0;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_pointer(void)
 {
-	const char	*str = "hello world";
-	int			actual;
-	int			expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	char	*testing_value;
 
-	actual = ft_printf("pointer: '%p'\n", str);
-	expected = printf("pointer: '%p'\n", str);
+	testing_string = "pointer: '%p'\n";
+	testing_value = "hello world";
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_pointer_null(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	void	*testing_value;
 
-	actual = ft_printf("pointer: '%p'\n", (void *)0);
-	expected = printf("pointer: '%p'\n", (void *)0);
+	testing_string = "pointer: '%p'\n";
+	testing_value = NULL;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_decimal(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("decimal: '%d'\n", -1312);
-	expected = printf("decimal: '%d'\n", -1312);
+	testing_string = "decimal: '%d'\n";
+	testing_value = -1312;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_integer(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("integer: '%i'\n", -1312);
-	expected = printf("integer: '%i'\n", -1312);
+	testing_string = "integer: '%i'\n";
+	testing_value = -1312;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_unsigned_decimal(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("unsigned decimal: '%u'\n", -1312);
-	expected = printf("unsigned decimal: '%u'\n", -1312);
+	testing_string = "unsigned decimal: '%u'\n";
+	testing_value = -1312;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_lower_hexadecimal(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("lower hexadecimal: '%x'\n", -1312);
-	expected = printf("lower hexadecimal: '%x'\n", -1312);
+	testing_string = "lower hexadecimal: '%x'\n";
+	testing_value = -1312;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_lower_hexadecimal_zero(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("lower hexadecimal: '%x'\n", 0);
-	expected = printf("lower hexadecimal: '%x'\n", 0);
+	testing_string = "lower hexadecimal: '%x'\n";
+	testing_value = 0;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_upper_hexadecimal(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("upper hexadecimal: '%X'\n", -1312);
-	expected = printf("upper hexadecimal: '%X'\n", -1312);
+	testing_string = "upper hexadecimal: '%X'\n";
+	testing_value = -1312;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_upper_hexadecimal_zero(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("upper hexadecimal: '%X'\n", 0);
-	expected = printf("upper hexadecimal: '%X'\n", 0);
+	testing_string = "upper hexadecimal: '%X'\n";
+	testing_value = 0;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_percent_sign(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	int		testing_value;
 
-	actual = ft_printf("percent sign: '%%'\n");
-	expected = printf("percent sign: '%%'\n");
+	testing_string = "percent sign: '%%'\n";
+	testing_value = 0;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_mix(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	char	testing_value_char;
+	char	*testing_value_string;
+	int		testing_value_number;
 
-	actual = ft_printf("");
-	expected = printf("");
+	testing_string = "char: '%c' string: '%s' pointer: '%p' decimal: '%d' integer: '%i' unsigned decimal: '%u' lower hex: '%x' upper hex: '%X' percent sign: '%%'\n";
+	testing_value_char = 'a';
+	testing_value_string = "hello world";
+	testing_value_number = -1312;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, testing_value_char, testing_value_string,
+			testing_value_string, testing_value_number, testing_value_number,
+			testing_value_number, testing_value_number, testing_value_number);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, testing_value_char,
+			testing_value_string, testing_value_string, testing_value_number,
+			testing_value_number, testing_value_number, testing_value_number,
+			testing_value_number);
 	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 int	main(void)
@@ -256,5 +415,6 @@ int	main(void)
 	RUN_TEST(test_with_upper_hexadecimal);
 	RUN_TEST(test_with_upper_hexadecimal_zero);
 	RUN_TEST(test_with_percent_sign);
+	RUN_TEST(test_with_mix);
 	return (UNITY_END());
 }
