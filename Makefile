@@ -14,11 +14,11 @@ mallocfail: mallocfail.c mallocfail.h
 	@cc -Wall -Wextra -Werror -fPIC -c -o mallocfail.o mallocfail.c
 
 %.test.c: mallocfail unity
-	@cc -Wall -Wextra -Werror $@ mallocfail.o unity.o -g3 -L.. -lftprintf -o $(@:.test.c=).out
+	cc -Wall -Wextra -Werror $@ mallocfail.o unity.o -g3 -L.. -lftprintf -o $(@:.test.c=).out
 	@#valgrind -q --leak-check=full --exit-on-first-error=yes --error-exitcode=1 ./$(@:.test.c=.out)
-	@./$(@:.test.c=.out)
-	@rm -f $(@:.test.c=.out)
-	@rm -f testing
+	./$(@:.test.c=.out)
+	rm -f $(@:.test.c=.out)
+	rm -f testing
 
 %_bonus.test.c: mallocfail unity
 	@cc -Wall -Wextra -Werror $@ mallocfail.o unity.o -g3 -L.. -lftprintf -o $(@:.test.c=).out
