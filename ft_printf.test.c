@@ -30,43 +30,43 @@ void	reset(void)
 {
 }
 
-int	stdout_redirect_start(char *buf)
+int	stdout_redirect_start(int *pipe_fds)
 {
-	int		pipe_fds[2];
-	int		original;
-	ssize_t	bytes_read;
+	int	original;
 
 	if (pipe(pipe_fds) == -1)
 	{
-		printf("Something whent terribly wrong, piping failed");
+		printf("Something whent terribly wrong, pipe creation failed");
 		exit(EXIT_FAILURE);
 	}
 	original = dup(STDOUT_FILENO);
 	if (original == -1)
 	{
-		printf("Something whent terribly wrong, duping failed");
+		printf("Something whent terribly wrong, duping stdout failed");
 		exit(EXIT_FAILURE);
 	}
 	if (dup2(pipe_fds[1], STDOUT_FILENO) == -1)
 	{
-		printf("Something whent terribly wrong, dup2ing failed");
+		printf("Something whent terribly wrong, dup2ing redirect failed");
 		exit(EXIT_FAILURE);
 	}
 	close(pipe_fds[1]);
+	return (original);
+}
+
+void	stdout_redirect_end(int original, int *pipe_fds, char *buf)
+{
+	ssize_t	bytes_read;
+
 	bytes_read = read(pipe_fds[0], buf, SIZE - 1);
 	if (bytes_read == -1)
 	{
 		printf("Something whent terribly wrong, reading failed");
 		exit(EXIT_FAILURE);
 	}
-	buf[bytes_read] = '\0';
+	buf[bytes_read] = 0;
 	close(pipe_fds[0]);
-	return (original);
-}
-
-void	stdout_redirect_end(int original)
-{
-	if (dup2(original, STDOUT_FILENO == -1) == -1)
+	if (dup2(original, STDOUT_FILENO) == -1)
 	{
 		printf("Something whent terribly wrong, dup2ing restore failed");
 		exit(EXIT_FAILURE);
@@ -81,21 +81,27 @@ void	test_with_character(void)
 	char	actual_output[SIZE] = {0};
 	char	expected_output[SIZE] = {0};
 	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
 
-	original = stdout_redirect_start(actual_output);
-	actual = ft_printf("character: '%c'\n", 'a');
-	stdout_redirect_end(original);
-	original = stdout_redirect_start(expected_output);
-	expected = printf("character: '%c'\n", 'a');
-	stdout_redirect_end(original);
+	testing_string = "character: '%c'\n";
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string, 'a');
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string, 'a');
 	TEST_ASSERT_EQUAL_INT(expected, actual);
 	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
 }
 
 void	test_with_character_zero(void)
 {
-	int	actual;
-	int	expected;
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
 
 	actual = ft_printf("character: '%c'\n", 0);
 	expected = printf("character: '%c'\n", 0);
