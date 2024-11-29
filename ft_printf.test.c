@@ -74,6 +74,47 @@ void	stdout_redirect_end(int original, int *pipe_fds, char *buf)
 	close(original);
 }
 
+void	test_with_zero(void)
+{
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	char	testing_value;
+
+	testing_string = 0;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string);
+	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
+}
+
+void	test_with_null(void)
+{
+	int		actual;
+	int		expected;
+	char	actual_output[SIZE] = {0};
+	char	expected_output[SIZE] = {0};
+	int		original;
+	int		pipe_fds[2];
+	char	*testing_string;
+	char	testing_value;
+
+	testing_string = NULL;
+	original = stdout_redirect_start(pipe_fds);
+	actual = ft_printf(testing_string);
+	stdout_redirect_end(original, pipe_fds, actual_output);
+	expected = sprintf(expected_output, testing_string);
+	TEST_ASSERT_EQUAL_INT(expected, actual);
+	TEST_ASSERT_EQUAL_STRING(expected_output, actual_output);
+}
+
+
 void	test_with_character(void)
 {
 	int		actual;
@@ -401,6 +442,8 @@ void	test_with_mix(void)
 int	main(void)
 {
 	UNITY_BEGIN();
+	RUN_TEST(test_with_zero);
+	RUN_TEST(test_with_null);
 	RUN_TEST(test_with_character);
 	RUN_TEST(test_with_character_zero);
 	RUN_TEST(test_with_string);
